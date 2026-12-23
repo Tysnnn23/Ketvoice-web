@@ -39,9 +39,12 @@
   // Ketvoice TV (Ketvoice-TV-<v>.apk) has its own tv-v<v> releases, linked directly from the page.
   // `edition` is 'mobile' | 'quest' | 'lite' | 'wear' (true/false still mean Quest/mobile).
   const apkUrl=(assets,edition)=>{const want=edition===true?'quest':(edition===false||edition==null)?'mobile':String(edition).toLowerCase();const kind=n=>/quest/i.test(n)?'quest':/wear/i.test(n)?'wear':/(^|[^a-z])tv([^a-z]|$)/i.test(n)?'tv':/(^|[^a-z])lite([^a-z]|$)/i.test(n)?'lite':'mobile';const matches=(assets||[]).filter(a=>/\.apk$/i.test(a.name||'')&&kind(a.name)===want);return(matches.find(a=>/^Ketvoice-/i.test(a.name))||matches[0]||{}).browser_download_url};
-  // Mobile and Quest always show (falling back to the latest-release page); the Lite and Wear rows only
-  // appear when the latest release actually carries their APK.
-  function showRelease(r){const rv=$('#release-version');if(rv&&r.tag)rv.textContent='Latest release: '+r.tag;const a=$('#android-apk'),q=$('#quest-apk');if(a)a.href=r.android||LATEST_PAGE;if(q)q.href=r.quest||LATEST_PAGE;
+  // Mobile and Quest always show (falling back to the latest-release page); the Wear row only
+  // appears when the latest release actually carries its APK.
+  // A release can carry the phone APK alone (9.2.0): Quest and Lite then keep the last version that has theirs.
+  const LAST_EDITION={quest:'v9.1.2/Ketvoice-9.1.2-Quest.apk',lite:'v9.1.2/Ketvoice-9.1.2-Lite.apk'};
+  const lastEdition=k=>'https://github.com/'+CONFIG.repo+'/releases/download/'+LAST_EDITION[k];
+  function showRelease(r){r={...r,quest:r.quest||lastEdition('quest'),lite:r.lite||lastEdition('lite')};const rv=$('#release-version');if(rv&&r.tag)rv.textContent='Latest release: '+r.tag;const a=$('#android-apk'),q=$('#quest-apk');if(a)a.href=r.android||LATEST_PAGE;if(q)q.href=r.quest||LATEST_PAGE;
    for(const k of ['lite','wear']){const row=$('#'+k+'-row'),btn=$('#'+k+'-apk');if(!row||!btn)continue;if(r[k])btn.href=r[k];row.hidden=!r[k]}
    // Every other download link on the page ([data-apk]: the split button, its menu, the call to action)
    // follows the same assets; the Lite and Wear entries only show when their APK exists.
