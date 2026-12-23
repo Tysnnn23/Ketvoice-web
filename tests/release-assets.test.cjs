@@ -73,11 +73,16 @@ test('the Android TV entries link the tv-v release asset directly', () => {
   assert.doesNotMatch(html, /data-apk="tv"/);
 });
 
-test('the page has a hidden-by-default row and button for each optional edition', () => {
+test('the Wear row waits for its APK; Quest and Lite always link to the last version that has theirs', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  for (const edition of ['lite', 'wear']) {
-    assert.match(html, new RegExp(`<div class="download-row" id="${edition}-row" hidden>`));
-    assert.match(html, new RegExp(`id="${edition}-apk"`));
+  assert.match(html, /<div class="download-row" id="wear-row" hidden>/);
+  assert.match(html, /id="wear-apk"/);
+  assert.match(html, /<div class="download-row" id="lite-row">/);
+  // The page's own links and the updater's fallback name the same file.
+  for (const edition of ['quest', 'lite']) {
+    const file = source.match(new RegExp(`LAST_EDITION=\\{[^}]*${edition}:'([^']+)'`))[1];
+    assert.ok(html.includes(`href="https://github.com/Tysnnn23/Ketvoice/releases/download/${file}" id="${edition}-apk"`));
+    assert.match(source, new RegExp(`${edition}:r\\.${edition}\\|\\|lastEdition\\('${edition}'\\)`));
   }
   for (const id of ['android-apk', 'quest-apk', 'release-version', 'release-notes', 'stat-downloads', 'stat-listeners', 'downloads-caption', 'listeners-caption', 'now-playing']) {
     assert.match(html, new RegExp(`id="${id}"`));
